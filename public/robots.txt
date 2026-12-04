@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://udhaar-desk.vercel.app/sitemap.xml
+
+# Structured product and site information for AI crawlers.
+LLMs: https://udhaar-desk.vercel.app/llm.xml

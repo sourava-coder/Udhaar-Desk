@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+  <name>UdhaarDesk</name>
+  <url>https://udhaar-desk.vercel.app/</url>
+  <description>UdhaarDesk is a mobile-first digital khata for Indian kirana shop owners. It helps manage customer udhaar, record jama, follow overdue balances, send payment reminders through WhatsApp, and collect payments using UPI.</description>
+  <language>en-IN</language>
+  <audience>Indian kirana and small retail shop owners</audience>
+  <application>
+    <platform>Web</platform>
+    <features>
+      <feature>Customer-wise credit and payment ledger</feature>
+      <feature>Record udhaar (credit) and jama (payments received)</feature>
+      <feature>Identify balances overdue by 30 or more days</feature>
+      <feature>Prepare payment reminders for WhatsApp</feature>
+      <feature>Generate UPI payment links and QR codes</feature>
+      <feature>Review outstanding balances and weekly recovery reports</feature>
+      <feature>Share a read-only customer ledger link</feature>
+    </features>
+  </application>
+  <privacy>Shop ledgers require an account. Customer share links expose only the read-only ledger shared by the shop owner.</privacy>
+  <crawling>
+    <sitemap>https://udhaar-desk.vercel.app/sitemap.xml</sitemap>
+    <robots>https://udhaar-desk.vercel.app/robots.txt</robots>
+  </crawling>
+</site>
