@@ -32,12 +32,13 @@ interface KhataContextType {
   isCloudConfigured: boolean;
   isUserModalOpen: boolean;
   setIsUserModalOpen: (open: boolean) => void;
-  login: (email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
+  login: (email: string, password?: string, captchaToken?: string) => Promise<{ success: boolean; error?: string }>;
   signup: (userData: {
     name: string;
     email: string;
     shopName: string;
     password?: string;
+    captchaToken?: string;
     upiId?: string;
     address?: string;
   }) => Promise<{ success: boolean; error?: string; message?: string; user?: User }>;
@@ -48,7 +49,7 @@ interface KhataContextType {
     upiId: string;
     address: string;
   }) => Promise<{ success: boolean; error?: string }>;
-  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  changePassword: (currentPassword: string, newPassword: string, captchaToken?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   deleteAccount: (userId: string) => Promise<void>;
 
@@ -350,7 +351,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [currentUser]);
 
   // Auth: Login
-  const login = async (email: string, password?: string) => {
+  const login = async (email: string, password?: string, captchaToken?: string) => {
     if (!supabase) {
       return { success: false, error: 'Supabase is not configured. Add the project URL and anon key to .env.local.' };
     }
@@ -361,6 +362,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
       password: password.trim(),
+      options: { captchaToken },
     });
     if (error) return { success: false, error: error.message };
     const user = toUser(data.user);
@@ -377,6 +379,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     email: string;
     shopName: string;
     password?: string;
+    captchaToken?: string;
     upiId?: string;
     address?: string;
   }) => {
@@ -393,6 +396,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       email: cleanEmail,
       password: userData.password?.trim() || '',
       options: {
+        captchaToken: userData.captchaToken,
         data: {
           name: userData.name.trim(),
           shop_name: userData.shopName.trim(),
@@ -494,7 +498,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  const changePassword = async (currentPassword: string, newPassword: string) => {
+  const changePassword = async (currentPassword: string, newPassword: string, captchaToken?: string) => {
     if (!supabase || !currentUser?.email) {
       return { success: false, error: 'A signed-in email account is required to change the password.' };
     }
@@ -506,6 +510,7 @@ export const KhataProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const { error: verifyError } = await supabase.auth.signInWithPassword({
         email: currentUser.email,
         password: currentPassword,
+        options: { captchaToken },
       });
       if (verifyError) return { success: false, error: 'Current password is incorrect.' };
 

@@ -39,12 +39,15 @@ Deploy the app to an HTTPS address, open it in Safari on the iPhone, tap **Share
    VITE_SUPABASE_URL=https://your-project.supabase.co
    VITE_SUPABASE_ANON_KEY=your-publishable-key
    VITE_APP_URL=https://your-public-app-domain.com
+   VITE_TURNSTILE_SITE_KEY=your-cloudflare-turnstile-site-key
    ```
 3. Set `VITE_APP_URL` to the public URL where the app is deployed (for example, `https://your-domain.com`). Localhost is not included in customer share links.
 4. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
    If Supabase was already set up, run the updated schema again to enable public, read-only customer ledger links.
 5. In Supabase Authentication, enable Email sign-in. If email confirmation is enabled, configure email delivery and confirm the address before signing in. Supabase requires passwords to be at least 6 characters.
-6. Restart the Vite server. Create the cloud account on one device, then log in on other devices with the same email and password.
+6. In Cloudflare, create a Turnstile widget for your production domain and `localhost`, then set its site key as `VITE_TURNSTILE_SITE_KEY` in `.env.local` and your deployment environment.
+7. In Supabase Dashboard, open **Authentication → Settings → Bot and Abuse Protection**, enable CAPTCHA protection, select **Turnstile**, and enter the Turnstile secret key. Keep the secret key out of frontend environment variables and source control.
+8. Restart the Vite server. Create the cloud account on one device, then log in on other devices with the same email and password.
 
 Only the publishable/anon key belongs in the frontend. Never expose the Supabase `service_role` key.
 

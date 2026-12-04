@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useKhata } from '../../context/KhataContext';
+import { isTurnstileConfigured, TurnstileCaptcha } from '../TurnstileCaptcha';
 import {
   Store,
   LogIn,
@@ -40,10 +41,16 @@ export const AuthScreen: React.FC = () => {
   const [signupError, setSignupError] = useState<string | null>(null);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaVersion, setCaptchaVersion] = useState(0);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
+    if (isTurnstileConfigured && !captchaToken) {
+      setLoginError(t.captchaRequired);
+      return;
+    }
     setIsSubmitting(true);
     if (!loginEmail.trim()) {
       setLoginError(
@@ -57,12 +64,16 @@ export const AuthScreen: React.FC = () => {
       return;
     }
     try {
-      const res = await login(loginEmail, loginPassword);
+      const res = await login(loginEmail, loginPassword, captchaToken || undefined);
       if (!res.success) setLoginError(res.error || 'Login error');
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : 'Login error');
     } finally {
       setIsSubmitting(false);
+      if (isTurnstileConfigured) {
+        setCaptchaToken(null);
+        setCaptchaVersion((version) => version + 1);
+      }
     }
   };
 
@@ -70,6 +81,10 @@ export const AuthScreen: React.FC = () => {
     e.preventDefault();
     setSignupError(null);
     setConfirmationNotice(null);
+    if (isTurnstileConfigured && !captchaToken) {
+      setSignupError(t.captchaRequired);
+      return;
+    }
     setIsSubmitting(true);
     try {
       const res = await signup({
@@ -77,6 +92,7 @@ export const AuthScreen: React.FC = () => {
         email,
         shopName,
         password,
+        captchaToken: captchaToken || undefined,
         upiId,
         address,
       });
@@ -90,7 +106,17 @@ export const AuthScreen: React.FC = () => {
       setSignupError(error instanceof Error ? error.message : 'Signup error');
     } finally {
       setIsSubmitting(false);
+      if (isTurnstileConfigured) {
+        setCaptchaToken(null);
+        setCaptchaVersion((version) => version + 1);
+      }
     }
+  };
+
+  const selectTab = (nextTab: 'login' | 'signup') => {
+    setTab(nextTab);
+    setCaptchaToken(null);
+    setCaptchaVersion((version) => version + 1);
   };
 
   return (
@@ -154,7 +180,7 @@ export const AuthScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setTab('signup');
+            selectTab('signup');
               setSignupError(null);
               setConfirmationNotice(null);
             }}
@@ -170,7 +196,7 @@ export const AuthScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setTab('login');
+            selectTab('login');
               setLoginError(null);
             }}
             className={`flex-1 py-2 text-xs font-extrabold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -337,6 +363,8 @@ export const AuthScreen: React.FC = () => {
               </div>
             </div>
 
+            <TurnstileCaptcha key={captchaVersion} onToken={setCaptchaToken} />
+
             <button
               type="submit"
               disabled={isSubmitting}
@@ -425,6 +453,8 @@ export const AuthScreen: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            <TurnstileCaptcha key={captchaVersion} onToken={setCaptchaToken} />
 
             <button
               type="submit"

@@ -19,6 +19,7 @@ export interface Translations {
   saveChanges: string;
   updatePassword: string;
   passwordMismatch: string;
+  captchaRequired: string;
   storeProfileUpdated: string;
   passwordUpdated: string;
   showPassword: string;
@@ -199,6 +200,7 @@ export const translations: Record<AppLanguage, Translations> = {
     saveChanges: 'Save Changes',
     updatePassword: 'Update Password',
     passwordMismatch: 'The new passwords do not match.',
+    captchaRequired: 'Please complete the security check.',
     storeProfileUpdated: 'Store profile updated.',
     passwordUpdated: 'Password changed successfully.',
     showPassword: 'Show password',
@@ -371,6 +373,7 @@ export const translations: Record<AppLanguage, Translations> = {
     saveChanges: 'बदलाव सेव करें',
     updatePassword: 'पासवर्ड अपडेट करें',
     passwordMismatch: 'दोनों नए पासवर्ड मेल नहीं खाते।',
+    captchaRequired: 'कृपया सुरक्षा जांच पूरी करें।',
     storeProfileUpdated: 'दुकान प्रोफाइल अपडेट हो गई।',
     passwordUpdated: 'पासवर्ड सफलतापूर्वक बदल गया।',
     showPassword: 'पासवर्ड दिखाएं',
@@ -543,6 +546,7 @@ export const translations: Record<AppLanguage, Translations> = {
     saveChanges: 'ପରିବର୍ତ୍ତନ ସେଭ୍ କରନ୍ତୁ',
     updatePassword: 'ପାସୱାର୍ଡ ଅପଡେଟ୍ କରନ୍ତୁ',
     passwordMismatch: 'ଦୁଇଟି ନୂଆ ପାସୱାର୍ଡ ମେଳ ଖାଉନାହିଁ।',
+    captchaRequired: 'ଦୟାକରି ସୁରକ୍ଷା ଯାଞ୍ଚ ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ।',
     storeProfileUpdated: 'ଦୋକାନ ପ୍ରୋଫାଇଲ୍ ଅପଡେଟ୍ ହୋଇଛି।',
     passwordUpdated: 'ପାସୱାର୍ଡ ସଫଳତାର ସହିତ ବଦଳିଛି।',
     showPassword: 'ପାସୱାର୍ଡ ଦେଖାନ୍ତୁ',

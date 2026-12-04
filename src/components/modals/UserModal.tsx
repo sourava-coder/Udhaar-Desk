@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useKhata } from '../../context/KhataContext';
+import { isTurnstileConfigured, TurnstileCaptcha } from '../TurnstileCaptcha';
 import {
   X,
   Store,
@@ -45,6 +46,8 @@ export const UserModal: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaVersion, setCaptchaVersion] = useState(0);
 
   useEffect(() => {
     if (!isUserModalOpen || !currentUser) return;
@@ -80,9 +83,13 @@ export const UserModal: React.FC = () => {
       setActionError(t.passwordMismatch);
       return;
     }
+    if (isTurnstileConfigured && !captchaToken) {
+      setActionError(t.captchaRequired);
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const result = await changePassword(currentPassword, newPassword);
+      const result = await changePassword(currentPassword, newPassword, captchaToken || undefined);
       if (!result.success) {
         setActionError(result.error || 'Could not change password.');
         return;
@@ -93,6 +100,10 @@ export const UserModal: React.FC = () => {
       setMode('view');
     } finally {
       setIsSubmitting(false);
+      if (isTurnstileConfigured) {
+        setCaptchaToken(null);
+        setCaptchaVersion((version) => version + 1);
+      }
     }
   };
 
@@ -219,6 +230,7 @@ export const UserModal: React.FC = () => {
           <form onSubmit={handlePasswordChange} className="p-4 overflow-y-auto space-y-3 text-slate-800">
             <h4 className="font-extrabold text-sm text-slate-900">{t.changePassword}</h4>
             {actionError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">{actionError}</p>}
+            <TurnstileCaptcha key={captchaVersion} onToken={setCaptchaToken} />
             <label className="block text-xs font-bold text-slate-700">
               {t.currentPasswordLabel}
               <input type="password" required autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
